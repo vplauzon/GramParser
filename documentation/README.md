@@ -21,6 +21,7 @@ Here are the primitives in GramParser grammar:
 
 * [Default Output](output/default-output.md)
 * [Output Text](output/text.md)
+* [Output Text start index](output/text-start-index.md)
 * [Output Constants](output/constant.md)
 * [Output Object](output/object.md)
 
@@ -33,6 +34,7 @@ Here are the primitives in GramParser grammar:
 * [Flatten](output/functions/flatten.md)
 * [Merge](output/functions/merge.md)
 * [Prepend](output/functions/prepend.md)
+* [Length](output/functions/length.md)
 
 ### GramParser Concepts
 

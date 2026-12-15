@@ -368,6 +368,7 @@ namespace GramParserLib.Output
                 new FixedFunctionProxyOneParam<
                     IEnumerable<object?>,
                     IImmutableList<object?>>(Flatten),
+                new FixedFunctionProxyOneParam<string, int>(Length),
                 new FixedFunctionProxyOneParam<string, double>(Float),
                 new ScalableFunctionProxyBase<object?, object>(Merge),
                 new PrependFunctionProxy()
@@ -455,6 +456,11 @@ namespace GramParserLib.Output
                 .ToImmutableArray<object?>();
 
             return flatten;
+        }
+
+        private static int Length(string input)
+        {
+            return input.Length;
         }
 
         private static object? FirstOrNull(IEnumerable<object?> array)

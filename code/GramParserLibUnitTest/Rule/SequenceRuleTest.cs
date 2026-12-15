@@ -1,9 +1,8 @@
 using System;
+using System.Collections.Immutable;
 using System.Linq;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using GramParserLib;
 using GramParserLib.Rule;
-using System.Collections.Immutable;
 
 namespace GramParserLibUnitTest.Rule
 {

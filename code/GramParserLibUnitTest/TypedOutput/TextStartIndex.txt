@@ -1,0 +1,1 @@
+﻿rule main = "a"+ m:(("b" | "c")+ => { "Start" : textStartIndex, "Length" : length(text) }) ("3".."6")+ => m;

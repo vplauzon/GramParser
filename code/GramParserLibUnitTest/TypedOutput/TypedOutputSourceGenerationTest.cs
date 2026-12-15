@@ -1,5 +1,4 @@
 using GramParserLib;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace GramParserLibUnitTest.TypedOutput
 {

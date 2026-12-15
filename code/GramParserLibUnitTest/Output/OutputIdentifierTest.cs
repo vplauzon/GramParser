@@ -1,8 +1,5 @@
 using System;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using GramParserLib;
 using System.Linq;
-using System.Text.Json;
 using System.Collections.Immutable;
 using System.Collections.Generic;
 
@@ -12,7 +9,7 @@ namespace GramParserLibUnitTest.Output
     public class OutputIdentifierTest : OutputBaseTest
     {
         [TestMethod]
-        public void This()
+        public void Text()
         {
             var samples = new[]
             {

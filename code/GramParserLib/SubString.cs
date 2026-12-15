@@ -44,9 +44,11 @@ namespace GramParserLib
 
         public static JsonConverter JsonConverter { get; } = new SubStringJsonConverter();
 
-        public bool HasContent { get { return _segment.Any(); } }
+        public bool HasContent => _segment.Count > 0;
 
-        public int Length { get { return _segment.Count; } }
+        public int Offset => _segment.Offset;
+        
+        public int Length => _segment.Count;
 
         public char First()
         {

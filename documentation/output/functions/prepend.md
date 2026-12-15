@@ -5,7 +5,7 @@ We can prepend an array with another element.
 Here are different examples:
 
 Grammar|Text|Output
--|-|-|-
+-|-|-
 `rule main = a:"a"* "!" => prepend("my-prefix", a);`|"aa!"|`["my-prefix", "a", "a"]`
 
 This function is useful when we implement a list-match with the head/tail pattern.  For instance, the following grammar:

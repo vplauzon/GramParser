@@ -16,7 +16,7 @@ namespace GramParserLib
 
         internal Grammar(IDictionary<string, IRule> ruleMap, IRule interleaveRule)
         {
-            if (ruleMap == null || !ruleMap.Any())
+            if (ruleMap == null || ruleMap.Count == 0)
             {
                 throw new ArgumentNullException(nameof(ruleMap));
             }

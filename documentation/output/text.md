@@ -6,7 +6,7 @@ We can output the entire text of a rule by simply using the `text` keyword.  For
 rule main = "a"+ ("b" | "c")+ ("3".."6")+ => text;
 ```
 
-will mach "aaabcbcbc345" and output the "aaabcbcbc345" as opposed to the default output of `[ [
+will match "aaabcbcbc345" and output the "aaabcbcbc345" as opposed to the default output of `[ [
       "a",
       "a",
       "a"
