@@ -28,7 +28,9 @@ Assign Azure roles:
 
 ABAC repository roles can be scoped to the workbench repository. The pull identity and its role assignment must exist before deployment; allow time for role propagation.
 
-Publish `gram-parser-workbench:latest` before the first infra deployment. Until the app exists, the build publishes the image but its deployment step fails. Infra deploys `latest`; continuous builds on `main` deploy an immutable digest. Rerunning infra switches the app back to the mutable `latest` tag, so subsequent starts may pick up a newer image without a revision change.
+**Continuous Build / Test** only builds and tests; it does not publish images or deploy. After a successful build on `main`, run **Deploy** (`deploy.yaml`) manually on `main` to build and publish the image, deploy its immutable digest, and clean up older images.
+
+Publish `gram-parser-workbench:latest` before the first infra deployment. Until the app exists, **Deploy** publishes the image but its deployment step fails. Infra deploys `latest`; **Deploy** on `main` deploys an immutable digest. Rerunning infra switches the app back to the mutable `latest` tag, so subsequent starts may pick up a newer image without a revision change.
 
 The Consumption app uses 0.25 vCPU, 0.5 GiB memory, 0–1 replicas and an approximately five-minute scale-down cooldown. Azure supplies HTTPS and the certificate. Logs are streamed but not retained. The app URL appears in the infra workflow summary.
 
