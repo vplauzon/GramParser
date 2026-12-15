@@ -1,9 +1,5 @@
 using System;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using GramParserLib;
 using System.Linq;
-using System.Reflection;
-using System.IO;
 using System.Collections.Immutable;
 
 namespace GramParserLibUnitTest.Meta

@@ -423,6 +423,10 @@ namespace GramParserLib
                 {
                     return TextOutput.Instance;
                 }
+                else if (id.Equals("textStartIndex"))
+                {
+                    return TextStartIndexOutput.Instance;
+                }
                 else if (id.Equals("defaultOutput"))
                 {
                     return DefaultOutput.Instance;

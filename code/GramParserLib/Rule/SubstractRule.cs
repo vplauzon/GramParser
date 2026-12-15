@@ -38,9 +38,8 @@ namespace GramParserLib.Rule
                 var primaryText = primaryMatch.Text;
                 var excludingContext = context.SubContext(primaryText.Length);
                 var excludedMatches = excludingContext.InvokeRule(_excluded);
-                var excludedExactLength = from ex in excludedMatches
-                                          where ex.Text.Length == primaryText.Length
-                                          select ex;
+                var excludedExactLength = excludedMatches
+                                          .Where(m => m.Text.Length == primaryText.Length);
 
                 if (!excludedExactLength.Any())
                 {

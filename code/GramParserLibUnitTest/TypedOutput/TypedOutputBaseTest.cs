@@ -1,5 +1,4 @@
 ﻿using GramParserLib;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -7,7 +6,7 @@ using System.Text;
 
 namespace GramParserLibUnitTest.TypedOutput
 {
-    public class TypedOutputBaseTest : BaseTest
+    public abstract class TypedOutputBaseTest : BaseTest
     {
         protected T? TestTypedOutput<T>(string resourceName, string text)
             where T : class

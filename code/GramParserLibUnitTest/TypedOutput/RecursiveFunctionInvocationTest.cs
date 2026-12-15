@@ -1,6 +1,4 @@
-﻿using GramParserLib;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -9,7 +7,7 @@ using System.Text;
 namespace GramParserLibUnitTest.TypedOutput
 {
     [TestClass]
-    public class RecursiveFunctionInvocation : TypedOutputBaseTest
+    public class RecursiveFunctionInvocationTest : TypedOutputBaseTest
     {
         #region Inner Types
         private class Parameter
