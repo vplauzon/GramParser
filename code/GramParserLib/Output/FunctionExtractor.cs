@@ -197,14 +197,12 @@ namespace GramParserLib.Output
             {
                 var firstParam = parameters.First();
 
-                if (firstParam == null)
+                if (firstParam == null && typeof(T) != typeof(object))
                 {
                     throw new NotSupportedException("Do not support null parameter");
                 }
-                else
-                {
-                    return _function((T)firstParam);
-                }
+
+                return _function((T)firstParam!);
             }
         }
 

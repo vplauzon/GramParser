@@ -142,16 +142,23 @@ namespace GramParserLibUnitTest.Output
         {
             var samples = new[]
             {
-                (true, "optional", "a=b", (object?)"="),
-                (true, "optional", "aaa=bbbbb", "="),
-                (true, "optional", "aabb", null),
-                (true, "first", "aaa", "a"),
-                (true, "first", "aa", "a"),
-                (true, "first", "a", "a"),
-                (true, "first", "", null)
+                (true, "optional", "a=b", (object?)false),
+                (true, "optional", "ab", true)
             };
 
-            Test("Function.FirstOrNull.txt", samples);
+            Test("Function.IsNull.txt", samples);
+        }
+
+        [TestMethod]
+        public void Not()
+        {
+            var samples = new[]
+            {
+                (true, "optional", "a=b", (object?)true),
+                (true, "optional", "ab", false)
+            };
+
+            Test("Function.Not.txt", samples);
         }
 
         [TestMethod]
