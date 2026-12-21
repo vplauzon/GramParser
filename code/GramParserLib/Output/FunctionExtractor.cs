@@ -174,7 +174,6 @@ namespace GramParserLib.Output
         }
 
         private class FixedFunctionProxyOneParam<T, R> : FixedFunctionProxyBase
-            where T : class?
         {
             private static readonly Type[] _params = new[] { typeof(T) };
             private readonly Func<T, R> _function;
@@ -477,7 +476,7 @@ namespace GramParserLib.Output
             return input == null;
         }
 
-        private static bool IsNull(bool input)
+        private static bool Not(bool input)
         {
             return !input;
         }

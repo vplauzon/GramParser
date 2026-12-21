@@ -84,6 +84,17 @@ namespace GramParserLibUnitTest.Output
         }
 
         [TestMethod]
+        public void TextStartIndexAndLength()
+        {
+            var samples = new[]
+            {
+                (true, "main", "aaabcbcbc345", (object?)new { Start = 3, Length = 6 })
+            };
+
+            Test("Function.TextStartIndex.txt", samples);
+        }
+
+        [TestMethod]
         public void PrependFunction()
         {
             var samples = new[]
