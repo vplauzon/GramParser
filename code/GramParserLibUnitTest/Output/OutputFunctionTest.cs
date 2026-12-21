@@ -84,6 +84,17 @@ namespace GramParserLibUnitTest.Output
         }
 
         [TestMethod]
+        public void TextStartIndexAndLength()
+        {
+            var samples = new[]
+            {
+                (true, "main", "aaabcbcbc345", (object?)new { Start = 3, Length = 6 })
+            };
+
+            Test("Function.TextStartIndex.txt", samples);
+        }
+
+        [TestMethod]
         public void PrependFunction()
         {
             var samples = new[]
@@ -124,6 +135,30 @@ namespace GramParserLibUnitTest.Output
             };
 
             Test("Function.FirstOrNull.txt", samples);
+        }
+
+        [TestMethod]
+        public void IsNull()
+        {
+            var samples = new[]
+            {
+                (true, "optional", "a=b", (object?)false),
+                (true, "optional", "ab", true)
+            };
+
+            Test("Function.IsNull.txt", samples);
+        }
+
+        [TestMethod]
+        public void Not()
+        {
+            var samples = new[]
+            {
+                (true, "optional", "a=b", (object?)true),
+                (true, "optional", "ab", false)
+            };
+
+            Test("Function.Not.txt", samples);
         }
 
         [TestMethod]

@@ -174,7 +174,6 @@ namespace GramParserLib.Output
         }
 
         private class FixedFunctionProxyOneParam<T, R> : FixedFunctionProxyBase
-            where T : class?
         {
             private static readonly Type[] _params = new[] { typeof(T) };
             private readonly Func<T, R> _function;
@@ -198,14 +197,12 @@ namespace GramParserLib.Output
             {
                 var firstParam = parameters.First();
 
-                if (firstParam == null)
+                if (firstParam == null && typeof(T) != typeof(object))
                 {
                     throw new NotSupportedException("Do not support null parameter");
                 }
-                else
-                {
-                    return _function((T)firstParam);
-                }
+
+                return _function((T)firstParam!);
             }
         }
 
@@ -365,6 +362,8 @@ namespace GramParserLib.Output
                 new FixedFunctionProxyOneParam<
                     IEnumerable<object?>,
                     object?>(FirstOrNull),
+                new FixedFunctionProxyOneParam<object, bool>(IsNull),
+                new FixedFunctionProxyOneParam<bool, bool>(Not),
                 new FixedFunctionProxyOneParam<
                     IEnumerable<object?>,
                     IImmutableList<object?>>(Flatten),
@@ -468,6 +467,16 @@ namespace GramParserLib.Output
             var firstOrNull = array.FirstOrDefault();
 
             return firstOrNull;
+        }
+
+        private static bool IsNull(object? input)
+        {
+            return input == null;
+        }
+
+        private static bool Not(bool input)
+        {
+            return !input;
         }
 
         private static object? Coalesce(IEnumerable<object?> array)
