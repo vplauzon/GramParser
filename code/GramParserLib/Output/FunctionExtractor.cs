@@ -365,6 +365,8 @@ namespace GramParserLib.Output
                 new FixedFunctionProxyOneParam<
                     IEnumerable<object?>,
                     object?>(FirstOrNull),
+                new FixedFunctionProxyOneParam<object, bool>(IsNull),
+                new FixedFunctionProxyOneParam<bool, bool>(Not),
                 new FixedFunctionProxyOneParam<
                     IEnumerable<object?>,
                     IImmutableList<object?>>(Flatten),
@@ -468,6 +470,16 @@ namespace GramParserLib.Output
             var firstOrNull = array.FirstOrDefault();
 
             return firstOrNull;
+        }
+
+        private static bool IsNull(object? input)
+        {
+            return input == null;
+        }
+
+        private static bool IsNull(bool input)
+        {
+            return !input;
         }
 
         private static object? Coalesce(IEnumerable<object?> array)

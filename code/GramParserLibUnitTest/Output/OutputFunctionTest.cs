@@ -127,6 +127,23 @@ namespace GramParserLibUnitTest.Output
         }
 
         [TestMethod]
+        public void IsNull()
+        {
+            var samples = new[]
+            {
+                (true, "optional", "a=b", (object?)"="),
+                (true, "optional", "aaa=bbbbb", "="),
+                (true, "optional", "aabb", null),
+                (true, "first", "aaa", "a"),
+                (true, "first", "aa", "a"),
+                (true, "first", "a", "a"),
+                (true, "first", "", null)
+            };
+
+            Test("Function.FirstOrNull.txt", samples);
+        }
+
+        [TestMethod]
         public void Coalesce()
         {
             var samples = new[]

@@ -35,6 +35,8 @@ Here are the primitives in GramParser grammar:
 * [Merge](output/functions/merge.md)
 * [Prepend](output/functions/prepend.md)
 * [Length](output/functions/length.md)
+* [IsNull](output/functions/isNull.md)
+* [Not](output/functions/not.md)
 
 ### GramParser Concepts
 
