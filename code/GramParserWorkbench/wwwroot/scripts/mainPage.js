@@ -58,7 +58,7 @@ function readCookies(grammar, sample) {
 }
 
 function createAnalysisScheduler(grammar, sample, analysisText, parsingApiUrl) {
-    const DEBOUNCE_DELAY = 2000;
+    const DEBOUNCE_DELAY = 1000;
     const REQUEST_TIMEOUT = 60000;
     var timer = null;
     var revision = 0;
