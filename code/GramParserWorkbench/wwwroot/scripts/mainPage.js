@@ -8,19 +8,17 @@
     //  Setup environment
     envAttribute.value = environment;
     body.setAttributeNode(envAttribute);
-    //  Setup hooks
+    var scheduleAnalysis = createAnalysisScheduler(grammar, sample, analysis, parsingApiUrl);
+
     grammar.oninput = function () {
-        onAnalysisInputChanged(grammar, sample, analysis, parsingApiUrl);
+        scheduleAnalysis(false);
     };
     sample.oninput = function () {
-        onAnalysisInputChanged(grammar, sample, analysis, parsingApiUrl);
+        scheduleAnalysis(false);
     };
     readCookies(grammar, sample);
+    scheduleAnalysis(true);
 }
-
-var isAnalyzing = false;
-var isAnalysisQueued = false;
-var lastAnalysisTime = 0;
 
 function setCookies(grammarText, sampleText) {
     var d = new Date();
@@ -57,74 +55,93 @@ function readCookies(grammar, sample) {
     else {
         sample.value = 'abc';
     }
-
-    grammar.oninput();
 }
 
-function onAnalysisInputChanged(grammar, sample, analysisText, parsingApiUrl) {
-    setCookies(grammar.value, sample.value);
-    if (isAnalyzing) {
-        isAnalysisQueued = true;
-    }
-    else {
-        queueAnalysis(grammar, sample, analysisText, parsingApiUrl);
-    }
-}
+function createAnalysisScheduler(grammar, sample, analysisText, parsingApiUrl) {
+    const DEBOUNCE_DELAY = 2000;
+    const REQUEST_TIMEOUT = 60000;
+    var timer = null;
+    var revision = 0;
+    var requestInProgress = false;
+    var readyToAnalyze = false;
 
-function queueAnalysis(grammar, sample, analysisText, parsingApiUrl) {
-    const DEFAULT_DELAY = 2000;
+    function requestAnalysis() {
+        if (requestInProgress || !readyToAnalyze) {
+            return;
+        }
 
-    var currentTime = new Date().getTime();
-    var delta = currentTime - lastAnalysisTime;
+        readyToAnalyze = false;
+        requestInProgress = true;
+        var requestRevision = revision;
+        var request = new XMLHttpRequest();
+        var inputPayload = { "grammar": grammar.value, "text": sample.value };
 
-    isAnalyzing = true;
-    if (delta < DEFAULT_DELAY) {
-        //  Wait a little before firing again to avoid drilling the service
-        setTimeout(
-            function () {
-                requestAnalysis(grammar, sample, analysisText, parsingApiUrl);
-            },
-            delta);
-    }
-    else {
-        //  No need to wait, request immediately
-        requestAnalysis(grammar, sample, analysisText, parsingApiUrl);
-    }
-}
-
-function requestAnalysis(grammar, sample, analysisText, parsingApiUrl) {
-    var request = new XMLHttpRequest();
-    var inputPayload = { "grammar": grammar.value, "text": sample.value };
-
-    analysisText.classList.add("callInProgress");
-    isAnalysisQueued = false;
-    request.onreadystatechange = function () {
-        if (this.readyState == 4) {
-            lastAnalysisTime = new Date().getTime();
-
-            if (this.status >= 200 && this.status < 300) {
-                analysisText.value = this.status
-                    + ":  "
-                    + JSON.stringify(JSON.parse(this.responseText), null, 2);
-                analysisText.classList.add("successAnalysis");
-                analysisText.classList.remove("failureAnalysis");
-            }
-            else {
-                analysisText.value = this.status + ":  " + this.responseText;
-                analysisText.classList.add("failureAnalysis");
-                analysisText.classList.remove("successAnalysis");
-            }
-            if (isAnalysisQueued) {
-                queueAnalysis(grammar, sample, analysisText);
-            }
-            else {
-                isAnalyzing = false;
+        function finish(message, success) {
+            requestInProgress = false;
+            if (requestRevision === revision) {
+                analysisText.value = message;
+                analysisText.classList.toggle("successAnalysis", success);
+                analysisText.classList.toggle("failureAnalysis", !success);
                 analysisText.classList.remove("callInProgress");
             }
+            requestAnalysis();
+        }
+
+        request.onload = function () {
+            if (request.status >= 200 && request.status < 300) {
+                var result;
+                try {
+                    result = JSON.stringify(JSON.parse(request.responseText), null, 2);
+                }
+                catch (error) {
+                    finish("Invalid JSON response: " + error.message, false);
+                    return;
+                }
+                finish(request.status + ":  " + result, true);
+            }
+            else {
+                finish(request.status + ":  " + request.responseText, false);
+            }
+        };
+        request.onerror = function () {
+            finish("Network error while requesting analysis.", false);
+        };
+        request.ontimeout = function () {
+            finish("Analysis request timed out.", false);
+        };
+        request.onabort = function () {
+            finish("Analysis request was aborted.", false);
+        };
+
+        try {
+            request.open("post", parsingApiUrl, true);
+            request.timeout = REQUEST_TIMEOUT;
+            request.setRequestHeader("Content-Type", "application/json");
+            request.setRequestHeader("Accept", "application/json");
+            request.send(JSON.stringify(inputPayload));
+        }
+        catch (error) {
+            finish("Unable to start analysis: " + error.message, false);
+        }
+    }
+
+    return function scheduleAnalysis(immediate) {
+        setCookies(grammar.value, sample.value);
+        revision++;
+        clearTimeout(timer);
+        readyToAnalyze = false;
+        analysisText.classList.add("callInProgress");
+
+        if (immediate) {
+            readyToAnalyze = true;
+            requestAnalysis();
+        }
+        else {
+            timer = setTimeout(function () {
+                timer = null;
+                readyToAnalyze = true;
+                requestAnalysis();
+            }, DEBOUNCE_DELAY);
         }
     };
-    request.open("post", parsingApiUrl, true);
-    request.setRequestHeader("Content-Type", "application/json");
-    request.setRequestHeader("Accept", "application/json");
-    request.send(JSON.stringify(inputPayload));
 }
