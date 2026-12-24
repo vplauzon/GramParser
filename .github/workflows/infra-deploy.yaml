@@ -37,6 +37,7 @@ jobs:
           RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
           CONTAINER_APP_NAME: ${{ vars.CONTAINER_APP_NAME }}
           ACR_PULL_IDENTITY_NAME: ${{ vars.ACR_PULL_IDENTITY_NAME }}
+          CONTAINER_APP_COOLDOWN_SECONDS: ${{ vars.CONTAINER_APP_COOLDOWN_SECONDS }}
         run: |
           for variable in ACR_NAME RESOURCE_GROUP CONTAINER_APP_NAME ACR_PULL_IDENTITY_NAME; do
             if [[ -z "${!variable}" ]]; then
@@ -44,6 +45,14 @@ jobs:
               exit 1
             fi
           done
+          cooldown_parameters=()
+          if [[ -n "${CONTAINER_APP_COOLDOWN_SECONDS:-}" ]]; then
+            if [[ ! "$CONTAINER_APP_COOLDOWN_SECONDS" =~ ^(0|[1-9][0-9]*)$ ]]; then
+              echo "Set CONTAINER_APP_COOLDOWN_SECONDS to a non-negative integer in seconds, without leading zeros." >&2
+              exit 1
+            fi
+            cooldown_parameters+=("scaleCooldownSeconds=$CONTAINER_APP_COOLDOWN_SECONDS")
+          fi
           acr_resource_group=$(az acr show --name "$ACR_NAME" --query resourceGroup --output tsv)
           if [[ -z "$acr_resource_group" ]]; then
             echo "Could not resolve the resource group for registry '$ACR_NAME'." >&2
@@ -56,6 +65,7 @@ jobs:
             --template-file deployment/gram-parser-infra.bicep \
             --parameters acrName="$ACR_NAME" acrResourceGroupName="$acr_resource_group" \
               appName="$CONTAINER_APP_NAME" pullIdentityName="$ACR_PULL_IDENTITY_NAME" \
+              "${cooldown_parameters[@]}" \
             --query properties.outputs.appUrl.value --output tsv)
           echo "Container App: $app_url"
           echo "Container App: $app_url" >> "$GITHUB_STEP_SUMMARY"

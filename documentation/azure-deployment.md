@@ -10,6 +10,7 @@ Configure these variables in the GitHub `dev` environment:
 | `RESOURCE_GROUP` | App resource group, also containing the pull identity |
 | `CONTAINER_APP_NAME` | Container App name; environment name is `<name>-env` |
 | `ACR_PULL_IDENTITY_NAME` | Existing user-assigned pull identity in `RESOURCE_GROUP` |
+| `CONTAINER_APP_COOLDOWN_SECONDS` | Optional scale-to-zero cooldown in whole seconds, without leading zeros. Defaults to `300` (five minutes). |
 
 Configure secrets for two identities, each with a federated credential for this repository's `dev` environment:
 
@@ -32,7 +33,7 @@ ABAC repository roles can be scoped to the workbench repository. The pull identi
 
 Publish `gram-parser-workbench:latest` before the first infra deployment. Until the app exists, **Deploy** publishes the image but its deployment step fails. Infra deploys `latest`; **Deploy** on `main` deploys an immutable digest. Rerunning infra switches the app back to the mutable `latest` tag, so subsequent starts may pick up a newer image without a revision change.
 
-The Consumption app uses 0.25 vCPU, 0.5 GiB memory, 0–1 replicas and an approximately five-minute scale-down cooldown. Azure supplies HTTPS and the certificate. Logs are streamed but not retained. The app URL appears in the infra workflow summary.
+The Consumption app uses 0.25 vCPU, 0.5 GiB memory, and 0–1 replicas. To change how long the app waits before scaling to zero, set `CONTAINER_APP_COOLDOWN_SECONDS` in the GitHub `dev` environment and rerun **Infra Deploy** on `main`. Azure supplies HTTPS and the certificate. Logs are streamed but not retained. The app URL appears in the infra workflow summary.
 
 After a successful deployment, cleanup retains the five newest images and deletes older manifests and tags. It refuses to delete the deployed digest; older revisions cannot roll back if their image has been removed. Cleanup may be partially completed if a deletion fails. Ensure no other consumers need the old images.
 

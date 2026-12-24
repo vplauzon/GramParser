@@ -17,6 +17,10 @@ param appName string
 @minLength(1)
 param pullIdentityName string
 
+@description('Scale-to-zero cooldown in seconds.')
+@minValue(0)
+param scaleCooldownSeconds int = 300
+
 resource registry 'Microsoft.ContainerRegistry/registries@2025-04-01' existing = {
   name: acrName
   scope: resourceGroup(acrResourceGroupName)
@@ -97,7 +101,7 @@ resource app 'Microsoft.App/containerApps@2025-07-01' = {
 	  scale: {
 		minReplicas: 0
 		maxReplicas: 1
-		cooldownPeriod: 300
+		cooldownPeriod: scaleCooldownSeconds
 		rules: [
 		  {
 			name: 'http'
